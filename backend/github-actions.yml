@@ -1,0 +1,31 @@
+name: Secure SDLC Pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  security-scan:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Install dependencies
+        run: |
+          pip install pip-audit syft
+
+      - name: Generate SBOM
+        run: syft . -o json > sbom.json
+
+      - name: Vulnerability Scan
+        run: pip-audit -f json > vuln.json
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-reports
+          path: |
+            sbom.json
+            vuln.json
